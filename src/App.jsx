@@ -22,7 +22,81 @@ function getDefault() {
   return { items: [], allocations: {}, dailyOneTime: {}, startBalances: { PRO: 0, PERSO: 0 }, year: new Date().getFullYear(), transfers: {} };
 }
 
+// ══════════════════════════════════════════════════════════
+// 🔒 MOT DE PASSE — Change-le ici :
+const APP_PASSWORD = "Checkmybudget1!!2026";
+// ══════════════════════════════════════════════════════════
+
+function LoginScreen({ onLogin }) {
+  const [pw, setPw] = useState("");
+  const [error, setError] = useState(false);
+  const [shake, setShake] = useState(false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (pw === APP_PASSWORD) {
+      sessionStorage.setItem("bf_auth", "true");
+      onLogin();
+    } else {
+      setError(true);
+      setShake(true);
+      setTimeout(() => setShake(false), 500);
+    }
+  };
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#EDEAE5", fontFamily: "'IBM Plex Sans',sans-serif" }}>
+      <style>{`
+        @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+      `}</style>
+      <div style={{
+        background: "#fff", borderRadius: 16, padding: "40px 36px", width: 360, maxWidth: "90%",
+        boxShadow: "0 4px 24px rgba(0,0,0,.08)", border: "1px solid rgba(0,0,0,.06)",
+        animation: shake ? "shake .4s ease" : "none",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24 }}>
+          <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(16,130,90,.08)", border: "1px solid rgba(16,130,90,.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10825A" strokeWidth="2.5" strokeLinecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" /></svg>
+          </div>
+          <div>
+            <div style={{ fontSize: 17, fontWeight: 700, color: "#1E293B", letterSpacing: "-.02em" }}>BudgetFlow</div>
+            <div style={{ fontSize: 11, color: "#6B7280" }}>Accès sécurisé</div>
+          </div>
+        </div>
+        <div>
+          <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#6B7280", marginBottom: 6 }}>Mot de passe</label>
+          <input
+            type="password"
+            value={pw}
+            onChange={e => { setPw(e.target.value); setError(false); }}
+            onKeyDown={e => e.key === "Enter" && handleSubmit(e)}
+            placeholder="Entrez votre mot de passe"
+            style={{
+              width: "100%", padding: "10px 14px", borderRadius: 8, fontSize: 14,
+              border: `1px solid ${error ? "#DC3545" : "rgba(0,0,0,.1)"}`,
+              background: error ? "rgba(220,53,69,.03)" : "#FAFAF8",
+              outline: "none", fontFamily: "'IBM Plex Sans',sans-serif", color: "#1E293B",
+              boxSizing: "border-box",
+            }}
+            autoFocus
+          />
+          {error && <div style={{ color: "#DC3545", fontSize: 12, marginTop: 6, fontWeight: 500 }}>Mot de passe incorrect</div>}
+          <button
+            onClick={handleSubmit}
+            style={{
+              width: "100%", marginTop: 14, padding: "10px 0", borderRadius: 8, border: "none",
+              background: "#0E7B52", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer",
+              fontFamily: "'IBM Plex Sans',sans-serif", boxShadow: "0 2px 8px rgba(16,130,90,.2)",
+            }}
+          >Accéder</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
+  const [authed, setAuthed] = useState(() => sessionStorage.getItem("bf_auth") === "true");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("setup");
@@ -40,6 +114,8 @@ export default function App() {
     setData(d);
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (e) { console.error(e); }
   }, []);
+
+  if (!authed) return <LoginScreen onLogin={() => setAuthed(true)} />;
 
   if (loading) return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#EDEAE5", flexDirection: "column" }}>
